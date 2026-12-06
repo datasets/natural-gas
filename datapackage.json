@@ -122,8 +122,8 @@
   "views": [
     {
       "name": "price-history",
-      "title": "US Natural Gas Prices — Henry Hub (1997–present)",
-      "description": "Monthly Henry Hub spot price of natural gas in USD per million BTU. Key shocks: the 2000–01 California energy crisis spike, the 2005–06 post-Katrina surge, a 2008 commodity bubble peak, and the 2022 energy crisis driven by the Russia-Ukraine war. The shale revolution kept prices low from 2009 to 2020.",
+      "title": "US Natural Gas Prices \u2014 Henry Hub (1997\u2013present)",
+      "description": "Monthly Henry Hub spot price of natural gas in USD per million BTU. Key shocks: the 2000\u201301 California energy crisis spike, the 2005\u201306 post-Katrina surge, a 2008 commodity bubble peak, and the 2022 energy crisis driven by the Russia-Ukraine war. The shale revolution kept prices low from 2009 to 2020.",
       "resources": [
         "monthly-processed"
       ],
