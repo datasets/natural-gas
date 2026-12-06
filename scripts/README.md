@@ -16,4 +16,4 @@ make
 
 The processed data is output to ../data
 
-New rows are merged onto the existing CSVs, so a date is never dropped because EIA's file left it out (EIA sometimes serves a daily file with years missing). Before committing, the workflow runs `python3 scripts/validate.py`, which fails if any committed date has disappeared, the row count drops, or the files don't match `datapackage.json`.
+New rows are merged onto the existing CSVs, so a date is never dropped because EIA's file left it out (EIA sometimes serves a daily file with years missing). Before committing, the workflow runs the shared data gate (`upkeep.gate` and the field constraints in `datapackage.json`), which fails if the row count drops, the latest date goes backwards, a date is in the future or the files do not match the schema.
