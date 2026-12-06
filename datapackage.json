@@ -34,7 +34,10 @@
             "name": "Date",
             "type": "date",
             "format": "default",
-            "description": "First day of the month in YYYY-MM-DD format (e.g. 2026-01-01 represents January 2026)"
+            "description": "First day of the month in YYYY-MM-DD format (e.g. 2026-01-01 represents January 2026)",
+            "constraints": {
+              "required": true
+            }
           },
           {
             "name": "Price",
@@ -56,7 +59,10 @@
             "name": "Date",
             "type": "date",
             "format": "default",
-            "description": "Trading date in YYYY-MM-DD format"
+            "description": "Trading date in YYYY-MM-DD format",
+            "constraints": {
+              "required": true
+            }
           },
           {
             "name": "Price",
@@ -81,7 +87,10 @@
             "name": "Month",
             "type": "yearmonth",
             "format": "default",
-            "description": "Month in YYYY-MM format"
+            "description": "Month in YYYY-MM format",
+            "constraints": {
+              "required": true
+            }
           },
           {
             "name": "Price",
@@ -113,8 +122,8 @@
   "views": [
     {
       "name": "price-history",
-      "title": "US Natural Gas Prices \u2014 Henry Hub (1997\u2013present)",
-      "description": "Monthly Henry Hub spot price of natural gas in USD per million BTU. Key shocks: the 2000\u201301 California energy crisis spike, the 2005\u201306 post-Katrina surge, a 2008 commodity bubble peak, and the 2022 energy crisis driven by the Russia-Ukraine war. The shale revolution kept prices low from 2009 to 2020.",
+      "title": "US Natural Gas Prices — Henry Hub (1997–present)",
+      "description": "Monthly Henry Hub spot price of natural gas in USD per million BTU. Key shocks: the 2000–01 California energy crisis spike, the 2005–06 post-Katrina surge, a 2008 commodity bubble peak, and the 2022 energy crisis driven by the Russia-Ukraine war. The shale revolution kept prices low from 2009 to 2020.",
       "resources": [
         "monthly-processed"
       ],
@@ -220,19 +229,23 @@
         "daily": {
           "minRows": 7400,
           "key": "Date",
-          "dateField": "Date"
+          "dateField": "Date",
+          "noFutureDates": true
         },
         "monthly": {
           "minRows": 350,
           "key": "Month",
-          "dateField": "Month"
+          "dateField": "Month",
+          "noFutureDates": true
         },
         "monthly-processed": {
           "minRows": 350,
           "key": "Date",
-          "dateField": "Date"
+          "dateField": "Date",
+          "noFutureDates": true
         }
-      }
+      },
+      "minRatio": 0.9
     }
   }
 }
