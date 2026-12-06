@@ -59,6 +59,8 @@ jobs:
         python3 scripts/validate.py --baseline-ref ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'HEAD' }}
         pipx run frictionless validate datapackage.json
 
+    - uses: datasets/datapressr/.github/actions/data-gate@main
+
     - name: Push and Commit
       if: github.ref == 'refs/heads/main'
       env:
