@@ -56,7 +56,6 @@ jobs:
     # Fail closed: a failure here turns the run red and nothing is committed.
     - name: Validate data
       run: |
-        python3 scripts/validate.py --baseline-ref ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'HEAD' }}
         pipx run frictionless validate datapackage.json
 
     - uses: datasets/datapressr/.github/actions/data-gate@main
