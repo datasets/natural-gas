@@ -213,5 +213,26 @@
       "title": "Prices of Natural Gas"
     }
   ],
-  "collection": "stock-market-data"
+  "collection": "stock-market-data",
+  "upkeep": {
+    "gate": {
+      "resources": {
+        "daily": {
+          "minRows": 7400,
+          "key": "Date",
+          "dateField": "Date"
+        },
+        "monthly": {
+          "minRows": 350,
+          "key": "Month",
+          "dateField": "Month"
+        },
+        "monthly-processed": {
+          "minRows": 350,
+          "key": "Date",
+          "dateField": "Date"
+        }
+      }
+    }
+  }
 }
