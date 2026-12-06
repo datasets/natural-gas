@@ -13,20 +13,28 @@ on:
     branches:
       - main
 
-  workflow_dispatch: 
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
-    if: github.ref == 'refs/heads/main'
-
     steps:
     - name: Check out repository
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
+      with:
+        # On a pull request HEAD is a merge commit; HEAD^1 is main.
+        fetch-depth: 2
 
     - name: Set up Python 3.12
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: '3.12'
 
@@ -37,13 +45,22 @@ jobs:
         pip install --upgrade pip
         pip install -r scripts/requirements.txt
 
+    # Fetches from EIA (fails on HTTP errors or non-.xls responses, with
+    # retries) and merges the new rows onto the committed history.
     - name: Run Make File
       run: |
-          source venv/bin/activate  
+          source venv/bin/activate
           cd scripts
-          make   
+          make
 
-    - name: Push and Commit      
+    # Fail closed: a failure here turns the run red and nothing is committed.
+    - name: Validate data
+      run: |
+        python3 scripts/validate.py --baseline-ref ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'HEAD' }}
+        pipx run frictionless validate datapackage.json
+
+    - name: Push and Commit
+      if: github.ref == 'refs/heads/main'
       env:
         CI_COMMIT_NAME: "Automated commit"
         CI_COMMIT_EMAIL: "actions@users.noreply.github.com"
@@ -51,8 +68,10 @@ jobs:
       run: |
         git config --global user.email "${{env.CI_COMMIT_EMAIL}}"
         git config --global user.name "${{env.CI_COMMIT_NAME}}"
-        git diff --quiet -- data archive datapackage.json && echo "No changes to commit" || (
-          git add data archive datapackage.json && 
-          git commit -m "${{env.CI_COMMIT_MESSAGE}}" &&
-          git push origin main
-        )
+        git add data archive datapackage.json
+        if git diff --cached --quiet; then
+          echo "No changes to commit"
+        else
+          git commit -m "${{env.CI_COMMIT_MESSAGE}}"
+          git push origin HEAD:main
+        fi

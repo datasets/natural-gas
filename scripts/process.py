@@ -5,8 +5,13 @@ import os
 import csv
 import xlrd
 import json
+import time
 import datetime
 import requests
+
+# An .xls file is an OLE2 compound document and starts with these bytes.
+XLS_MAGIC = b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1'
+USER_AGENT = 'datahub-core-refresh/1.0 (+https://github.com/datasets/natural-gas)'
 
 def setup():
     '''
@@ -16,24 +21,38 @@ def setup():
     if not os.path.exists(archive_dir):
         os.mkdir(archive_dir)
 
+def fetch(url, dest, tries=5):
+    '''
+        Downloads url to dest. Fails on HTTP errors and on anything that is
+        not an .xls file (e.g. an HTML error page), retrying with backoff.
+    '''
+    for attempt in range(1, tries + 1):
+        try:
+            response = requests.get(url, timeout=60, headers={'User-Agent': USER_AGENT})
+            response.raise_for_status()
+            if not response.content.startswith(XLS_MAGIC):
+                raise ValueError('%s did not return an .xls file' % url)
+            with open(dest, 'wb') as f:
+                f.write(response.content)
+            return dest
+        except (requests.RequestException, ValueError) as e:
+            if attempt == tries:
+                raise
+            wait = 30 * attempt
+            print('fetch %s failed (%s), retrying in %ss' % (url, e, wait))
+            time.sleep(wait)
+
 def retrieve():
     '''
         Downloads the xls files from the source and returns the destination of the files
     '''
-    source_daily = 'http://www.eia.gov/dnav/ng/hist_xls/RNGWHHDd.xls'
-    source_monthly = 'http://www.eia.gov/dnav/ng/hist_xls/RNGWHHDm.xls'
+    source_daily = 'https://www.eia.gov/dnav/ng/hist_xls/RNGWHHDd.xls'
+    source_monthly = 'https://www.eia.gov/dnav/ng/hist_xls/RNGWHHDm.xls'
 
     archive_dir = os.path.join(os.path.dirname(__file__), '..', 'archive')
 
-    daily_dest = os.path.join(archive_dir, 'natural-gas-daily.xls')
-    response_daily = requests.get(source_daily)
-    with open(daily_dest, 'wb') as daily_file:
-        daily_file.write(response_daily.content)
-    
-    monthly_dest = os.path.join(archive_dir, 'natural-gas-monthly.xls')
-    response_monthly = requests.get(source_monthly)
-    with open(monthly_dest, 'wb') as monthly_file:
-        monthly_file.write(response_monthly.content)
+    daily_dest = fetch(source_daily, os.path.join(archive_dir, 'natural-gas-daily.xls'))
+    monthly_dest = fetch(source_monthly, os.path.join(archive_dir, 'natural-gas-monthly.xls'))
 
     return daily_dest, monthly_dest
 
@@ -88,9 +107,40 @@ def update_datapackage():
     with open(os.path.join(os.path.dirname(__file__), '..', 'datapackage.json'), 'w') as json_file:
         json.dump(data, json_file, indent=2)
         
+def read_existing(path):
+    '''
+        Returns {date: price} from an existing csv, or {} if there is none
+    '''
+    if not os.path.exists(path):
+        return {}
+    with open(path, 'r') as f:
+        reader = csv.reader(f)
+        next(reader, None)
+        return {row[0]: row[1] for row in reader if row}
+
+def merge(existing, fetched):
+    '''
+        Merges fetched rows onto the existing history. EIA sometimes serves a
+        file with whole years missing, so a date is never dropped just because
+        upstream left it out. Upstream wins for dates it does have (so
+        revisions come through), except that an empty upstream value does not
+        overwrite a known one.
+    '''
+    merged = dict(existing)
+    seen = {}
+    for date, price in fetched:
+        price = '' if price == '' else str(price)
+        if date in seen and seen[date] != price:
+            raise ValueError('upstream has conflicting rows for %s: %s, %s' % (date, seen[date], price))
+        seen[date] = price
+        if price == '' and merged.get(date, '') != '':
+            continue
+        merged[date] = price
+    return sorted(merged.items())
+
 def process(data_dest):
     '''
-        Processes the data and writes it to a csv file
+        Processes the data and merges it into the csv file
     '''
     data_dir = os.path.join(os.path.dirname(__file__), '..', 'data')
 
@@ -103,10 +153,13 @@ def process(data_dest):
         header = ['Date', 'Price']
         data = get_data(data_dest, 'daily')
 
-    with open(os.path.join(data_dir, title), 'w') as csv_file:
+    path = os.path.join(data_dir, title)
+    rows = merge(read_existing(path), data)
+
+    with open(path, 'w') as csv_file:
         csv_writer = csv.writer(csv_file)
         csv_writer.writerow(header)
-        for row in data:
+        for row in rows:
             csv_writer.writerow(row)
 
 def process_monthly_processed():
