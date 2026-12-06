@@ -245,7 +245,8 @@
           "noFutureDates": true
         }
       },
-      "minRatio": 0.9
+      "minRatio": 0.9,
+      "maxKeyLoss": 0
     }
   }
 }
