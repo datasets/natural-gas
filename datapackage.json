@@ -1,7 +1,7 @@
 {
   "bytes": 132075,
   "count_of_rows": 7874,
-  "description": "Monthly and daily Henry Hub spot prices of natural gas in USD per MMBtu, sourced from the U.S. Energy Information Administration (EIA). Covers January 1997 to the present.",
+  "description": "US natural gas costs about $3 per million BTU, less than a quarter of its 2005 peak of $13. Henry Hub spot prices from the US Energy Information Administration, daily and monthly since 1997.",
   "hash": "bdcc5129a733f4d65aa01d1f8530c84d",
   "keywords": [
     "Gas",
@@ -122,8 +122,8 @@
   "views": [
     {
       "name": "price-history",
-      "title": "US Natural Gas Prices \u2014 Henry Hub (1997\u2013present)",
-      "description": "Monthly Henry Hub spot price of natural gas in USD per million BTU. Key shocks: the 2000\u201301 California energy crisis spike, the 2005\u201306 post-Katrina surge, a 2008 commodity bubble peak, and the 2022 energy crisis driven by the Russia-Ukraine war. The shale revolution kept prices low from 2009 to 2020.",
+      "title": "US natural gas costs about $3, a quarter of its 2005 peak",
+      "description": "Henry Hub spot price, monthly average, in dollars per million BTU. Not adjusted for inflation.",
       "resources": [
         "monthly-processed"
       ],
@@ -133,93 +133,86 @@
           "Date"
         ],
         "height": 400,
-        "marginLeft": 60,
+        "marginLeft": 56,
         "x": {
           "label": null
         },
         "y": {
-          "label": "Price (USD per MMBtu)",
-          "tickFormat": "$,.2f",
-          "grid": true
+          "label": "Dollars per million BTU",
+          "tickFormat": "$.0f",
+          "grid": true,
+          "domain": [
+            0,
+            15
+          ]
         },
         "marks": [
           {
-            "type": "ruleX",
-            "staticData": [
-              {
-                "x": "2000-12-01"
-              },
-              {
-                "x": "2005-09-01"
-              },
-              {
-                "x": "2008-07-01"
-              },
-              {
-                "x": "2022-08-01"
-              }
-            ],
-            "x": "x",
-            "stroke": "#e5e7eb",
+            "type": "areaY",
+            "x": "Date",
+            "y": "Price",
+            "fill": "#111827",
+            "fillOpacity": 0.06,
             "tip": false
           },
           {
             "type": "line",
             "x": "Date",
             "y": "Price",
-            "stroke": "#0d9488",
-            "strokeWidth": 1.5,
+            "stroke": "#111827",
             "tip": true
           },
           {
             "type": "text",
             "staticData": [
               {
-                "x": "2000-12-01",
-                "y": 14.5,
-                "label": "CA crisis"
-              },
-              {
-                "x": "2005-09-01",
-                "y": 14.5,
-                "label": "Katrina"
-              },
-              {
-                "x": "2008-07-01",
-                "y": 14.5,
-                "label": "Peak"
-              },
-              {
-                "x": "2022-08-01",
-                "y": 14.5,
-                "label": "Russia-Ukraine"
+                "x": "2005-10-01",
+                "y": 13.42,
+                "label": "2005: $13"
               }
             ],
             "x": "x",
             "y": "y",
             "text": "label",
-            "fill": "#6b7280",
-            "fontSize": 10,
+            "fontSize": 11,
+            "textAnchor": "end",
+            "dx": -6,
+            "dy": -2
+          },
+          {
+            "type": "text",
+            "staticData": [
+              {
+                "x": "2008-06-01",
+                "y": 12.69,
+                "label": "2008: $13"
+              }
+            ],
+            "x": "x",
+            "y": "y",
+            "text": "label",
+            "fontSize": 11,
             "textAnchor": "start",
-            "rotate": -45
+            "dx": 6
+          },
+          {
+            "type": "text",
+            "staticData": [
+              {
+                "x": "2022-08-01",
+                "y": 8.81,
+                "label": "2022: $9"
+              }
+            ],
+            "x": "x",
+            "y": "y",
+            "text": "label",
+            "fontSize": 11,
+            "textAnchor": "middle",
+            "dy": -10
           }
         ]
       }
-    },
-    {
-      "resources": [
-        "monthly"
-      ],
-      "name": "graph",
-      "spec": {
-        "group": "Month",
-        "series": [
-          "Price"
-        ],
-        "type": "line"
-      },
-      "specType": "simple",
-      "title": "Prices of Natural Gas"
     }
   ],
   "collection": "stock-market-data",
