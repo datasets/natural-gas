@@ -517,5 +517,7 @@
       "maxKeyLoss": 0
     }
   },
-  "status": "monitored"
+  "status": "monitored",
+  "count_of_rows": 7884,
+  "bytes": 132243
 }
