@@ -1,15 +1,13 @@
 {
-  "bytes": 132243,
-  "count_of_rows": 7884,
-  "description": "US natural gas costs about $3 per million BTU, less than a quarter of its 2005 peak of $13. Henry Hub spot prices from the US Energy Information Administration, daily and monthly since 1997.",
-  "hash": "bdcc5129a733f4d65aa01d1f8530c84d",
+  "description": "US natural gas jumped to a record $30.72 per million BTU on 23 January 2026, ten times its price a week before. Henry Hub spot prices, daily and monthly since 1997.",
   "keywords": [
-    "Gas",
-    "Natural gas",
-    "Natural gas daily",
-    "Natural gas monthly",
-    "eia",
-    "Natural gas eia"
+    "natural gas price",
+    "Henry Hub price history",
+    "natural gas spot price",
+    "natural gas prices daily",
+    "natural gas prices by month",
+    "US natural gas",
+    "EIA natural gas"
   ],
   "licenses": [
     {
@@ -20,7 +18,6 @@
   ],
   "name": "natural-gas",
   "profile": "data-package",
-  "readme": "Time series of major Natural Gas Prices including US Henry Hub. Data comes from U.S. Energy Information Administration [EIA](http://www.eia.gov/)\n\n## Data\n\nDataset contains Monthly and Daily prices of Natural gas, starting from January 1997 to current year. Prices are in nominal dollars.\n\n## Prpeartion\n\nYou will need Python 3.6 or greater and dataflows library to run the script\n\nTo update the data run the process script locally:\n\n```\n# Install dataflows\npip install dataflows\n\n# Run the script\npython natural_gas_flow.py\n```\n\n## License\n\n* Public domain and use of EIA content\n\nU.S. government publications are in the public domain and are not subject to copyright protection. One may use and/or distribute any of data,\nfiles, databases, reports, graphs, charts, and other information products that are on website.\nFor more information please visit: [Copyrights and Reuse](http://www.eia.gov/about/copyrights_reuse.cfm)\n",
   "resources": [
     {
       "name": "monthly-processed",
@@ -52,7 +49,7 @@
       "path": "data/daily.csv",
       "format": "csv",
       "mediatype": "text/csv",
-      "description": "Daily Henry Hub natural gas spot prices in USD per MMBtu, starting January 1997. Only trading days are included; weekends and US holidays have no entry.",
+      "description": "Daily Henry Hub natural gas spot prices in USD per MMBtu, starting January 1997. Weekends and most US holidays have no entry.",
       "schema": {
         "fields": [
           {
@@ -117,99 +114,373 @@
       "title": "EIA Henry Hub Natural Gas Spot Price (Monthly)"
     }
   ],
-  "title": "Natural gas prices",
+  "title": "Natural Gas Prices (Henry Hub), Daily and Monthly",
   "version": "0.2.0",
   "views": [
     {
+      "name": "daily-price",
+      "title": "US natural gas hit a record $30.72 in January 2026, ten times its price a week earlier",
+      "description": "Henry Hub spot price each trading day, dollars per million BTU, not adjusted for inflation. It was $3.06 on 16 January 2026, $30.72 on 23 January and back to $4.40 by 2 February. The cold spell of February 2021 did much the same. On 22 December 2026 it was $2.70.",
+      "resources": [
+        "daily"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "filter": "isValid(datum.Price) && datum.Price !== ''"
+          },
+          {
+            "calculate": "isDate(datum.Date) ? datum.Date : toDate(datum.Date + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "calculate": "toNumber(datum.Price)",
+            "as": "v"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.6,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars per million BTU",
+                  "tickCount": 6,
+                  "format": "$d"
+                },
+                "scale": {
+                  "zero": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Date",
+                  "format": "%-d %b %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Dollars per million BTU",
+                  "format": "$.2f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2026-01-23'"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": -8,
+              "dy": 4
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars per million BTU",
+                  "tickCount": 6,
+                  "format": "$d"
+                },
+                "scale": {
+                  "zero": true
+                }
+              },
+              "text": {
+                "value": "January 2026: $30.72"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2021-02-17'"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "right",
+              "dx": -8,
+              "dy": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars per million BTU",
+                  "tickCount": 6,
+                  "format": "$d"
+                },
+                "scale": {
+                  "zero": true
+                }
+              },
+              "text": {
+                "value": "2021: $23.86"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.day == '2003-02-25'"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "left",
+              "dx": 8,
+              "dy": 2
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars per million BTU",
+                  "tickCount": 6,
+                  "format": "$d"
+                },
+                "scale": {
+                  "zero": true
+                }
+              },
+              "text": {
+                "value": "2003: $18.48"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "price-history",
-      "title": "US natural gas costs about $3, a quarter of its 2005 peak",
-      "description": "Henry Hub spot price, monthly average, in dollars per million BTU. Not adjusted for inflation.",
+      "title": "US natural gas averaged $3 in November 2026, less than a quarter of its price in October 2005",
+      "description": "Henry Hub spot price, average for each month, dollars per million BTU, not adjusted for inflation. By month the peak is still October 2005, at $13.42. The cheapest month was March 2024, at $1.49.",
       "resources": [
         "monthly-processed"
       ],
-      "specType": "plot",
+      "specType": "vega-lite",
       "spec": {
-        "dateFields": [
-          "Date"
+        "width": "container",
+        "height": 300,
+        "transform": [
+          {
+            "filter": "isValid(datum.Price) && datum.Price !== ''"
+          },
+          {
+            "calculate": "isDate(datum.Date) ? datum.Date : toDate(datum.Date + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "calculate": "toNumber(datum.Price)",
+            "as": "v"
+          }
         ],
-        "height": 400,
-        "marginLeft": 56,
-        "x": {
-          "label": null
-        },
-        "y": {
-          "label": "Dollars per million BTU",
-          "tickFormat": "$.0f",
-          "grid": true,
-          "domain": [
-            0,
-            15
-          ]
-        },
-        "marks": [
+        "layer": [
           {
-            "type": "areaY",
-            "x": "Date",
-            "y": "Price",
-            "fill": "#111827",
-            "fillOpacity": 0.06,
-            "tip": false
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.6,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars per million BTU",
+                  "tickCount": 6,
+                  "format": "$d"
+                },
+                "scale": {
+                  "zero": true
+                }
+              },
+              "tooltip": [
+                {
+                  "field": "d",
+                  "type": "temporal",
+                  "title": "Date",
+                  "format": "%B %Y"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Dollars per million BTU",
+                  "format": "$.2f"
+                }
+              ]
+            }
           },
           {
-            "type": "line",
-            "x": "Date",
-            "y": "Price",
-            "stroke": "#111827",
-            "tip": true
-          },
-          {
-            "type": "text",
-            "staticData": [
+            "transform": [
               {
-                "x": "2005-10-01",
-                "y": 13.42,
-                "label": "2005: $13"
+                "filter": "datum.day == '2005-10-01'"
               }
             ],
-            "x": "x",
-            "y": "y",
-            "text": "label",
-            "fontSize": 11,
-            "textAnchor": "end",
-            "dx": -6,
-            "dy": -2
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827",
+              "align": "right",
+              "dx": -6,
+              "dy": -2
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars per million BTU",
+                  "tickCount": 6,
+                  "format": "$d"
+                },
+                "scale": {
+                  "zero": true
+                }
+              },
+              "text": {
+                "value": "2005: $13.42"
+              }
+            }
           },
           {
-            "type": "text",
-            "staticData": [
+            "transform": [
               {
-                "x": "2008-06-01",
-                "y": 12.69,
-                "label": "2008: $13"
+                "filter": "datum.day == '2022-08-01'"
               }
             ],
-            "x": "x",
-            "y": "y",
-            "text": "label",
-            "fontSize": 11,
-            "textAnchor": "start",
-            "dx": 6
-          },
-          {
-            "type": "text",
-            "staticData": [
-              {
-                "x": "2022-08-01",
-                "y": 8.81,
-                "label": "2022: $9"
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#6b7280",
+              "align": "center",
+              "dy": -10
+            },
+            "encoding": {
+              "x": {
+                "field": "d",
+                "type": "temporal",
+                "axis": {
+                  "title": "",
+                  "format": "%Y",
+                  "tickCount": 6,
+                  "grid": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Dollars per million BTU",
+                  "tickCount": 6,
+                  "format": "$d"
+                },
+                "scale": {
+                  "zero": true
+                }
+              },
+              "text": {
+                "value": "2022: $8.81"
               }
-            ],
-            "x": "x",
-            "y": "y",
-            "text": "label",
-            "fontSize": 11,
-            "textAnchor": "middle",
-            "dy": -10
+            }
           }
         ]
       }
@@ -217,6 +488,10 @@
   ],
   "collection": "stock-market-data",
   "upkeep": {
+    "mode": "living",
+    "refresh": "daily",
+    "maxLagDays": 45,
+    "workflow": ".github/workflows/actions.yml",
     "gate": {
       "resources": {
         "daily": {
@@ -241,5 +516,6 @@
       "minRatio": 0.9,
       "maxKeyLoss": 0
     }
-  }
+  },
+  "status": "monitored"
 }
