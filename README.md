@@ -7,6 +7,10 @@ US natural gas cost $30.72 per million BTU on 23 January 2026, the highest price
 - **Gas was cheapest in March 2024**, at $1.49 for the month. The lowest single day was 4 December 1998, at $1.05.
 - **In late 2026 gas was cheap again.** It cost $2.70 on 22 December.
 
+## Stories from this data
+
+- [Natural gas price history since 1997: booms, busts, shale](https://datahub.io/blog/natural-gas-prices-a-story-of-booms-busts-and-shale): US natural gas reached nearly $15 per million Btu in late 2005, after Hurricanes Katrina and Rita. It fell from about $13 in 2008 to under $2 in 2012 as shale drilling took off.
+
 ## Data
 
 - `data/daily.csv`: one row per trading day. Weekends and most US holidays have no row.
